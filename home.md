@@ -6,6 +6,6 @@
 |Author 3 name| - |
 |Author 4 name| - |
 |Evaluation mode | Pair |
-|API repo| https://github.com/hasibmahim/personal-word-repository-deploy/tree/main/api|
+|API repo| https://github.com/hasibmahim/personal-word-repository-deploy |
 |Client Repo| https://github.com/hasibmahim/personal-word-repository-deploy/tree/main/client |
-|Auxiliary service repo| https://github.com/hasibmahim/personal-word-repository-deploy |
+|Auxiliary service repo| https://github.com/hasibmahim/personal-word-repository-deploy/tree/main/auxiliary_service |
