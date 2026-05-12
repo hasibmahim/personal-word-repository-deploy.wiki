@@ -1,39 +1,117 @@
+# Important information for Deadline 1
+
+
+:bangbang:&nbsp;&nbsp;**This chapter should be completed by Deadline 1** *(see course information at [Lovelace](http://lovelace.oulu.fi/ohjelmoitava-web/ohjelmoitava-web/))*
+
+---
+<details>
+<summary>
+:bookmark_tabs:&nbsp;&nbsp;<strong>Chapter summary</strong>
+</summary>
+
+<bloquote>
+This chapter must provide a good overview of the Web API that your group is going to develop during the course, and some insight into the (imaginary) microservice architecture it will be a part of. You should not focus in implementation aspects such as database structure,  interfaces or the request/responses formats. We recommend that you look into existing APIs (see Related work below) before writing the description for your own API.
+
+<h3>Chapter GOALS:</h3>
+<ol>
+<li>Understand what is an API</li>
+<li>Describe the project topic API</li>
+<li>Describe how the API would be used as part of a larger architecture</li>
+</ol>
+</bloquote>
+
+</details>
+
+---
+
+<details>
+<summary>
+:heavy_check_mark:&nbsp;&nbsp;&nbsp;&nbsp; <strong>Chapter evaluation (max 5 points)</strong>
+</summary>
+
+<bloquote>
+You can get a maximum of 5 points after completing this Chapter. More detailed evaluation is provided in the evaluation sheet in Lovelace.
+</bloquote>
+
+</details>
+
+---
+
 # RESTful API description
 
-## Overview
+The **Personal Word Repository API** is a RESTful web API for storing, organizing, and translating personal vocabulary. Its main purpose is to help language learners build their own vocabulary collection in a structured way instead of keeping words in scattered notes or separate files.
 
-The project implements the **Personal Word Repository API**, a RESTful web API for storing, organizing, and translating personal vocabulary. The main purpose of the API is to let language learners maintain their own word collection in a structured way instead of keeping words in scattered notes or isolated files.
+The API focuses on vocabulary management. It allows users to store words, classify them with grammatical information, organize them into categories, and attach one or more translations to each word. The API itself is not meant to be a complete learning platform. Instead, it acts as a reusable backend component that stores and exposes language-learning data for other clients and services.
 
-The API exposes the core functionality needed for vocabulary management. It allows users to create and manage words, classify them with parts of speech, group them into categories, and attach translations to them. The API focuses on being a reusable backend service rather than a full end-user application. It is responsible for storing and exposing structured vocabulary data, while user interfaces and learning-oriented processing can be handled by other components.
+The main functionality provided by the API is:
 
-In a larger architecture, this API would act as one service inside a language-learning ecosystem. A separate client application could provide the user interface for browsing and editing vocabulary, while another service could consume the API to generate study packs or other derived learning views. In this architecture, the Personal Word Repository API is the central vocabulary data service.
+- **Manage users** – users can be created and stored in the system.
+- **Manage vocabulary** – users can add, edit, and delete words in their own collection.
+- **Organize words** – words can be linked to categories and grammatical classes.
+- **Provide translations** – each word can have one or more translations in another language.
+- **Support external learning services** – separate clients and services can reuse the same vocabulary data through the API.
 
-This makes the API a component of a larger system rather than a complete standalone product. Its responsibility is clear: store and expose vocabulary data in a structured, reusable way.
+In a larger architecture, the Personal Word Repository API would act as a **central vocabulary backend** inside a language-learning ecosystem. For example:
+
+- A **human-usable client** could provide a web or terminal interface for browsing and editing vocabulary.
+- A **separate auxiliary service** could fetch words and translations from the API and generate study-oriented responses, such as random study packs or lists of words missing translations.
+- A **documentation interface** could allow developers to inspect and test the API through OpenAPI and Swagger UI.
+
+This architecture keeps responsibilities separate. The API is responsible for storing and exposing structured vocabulary data, while user interfaces and derived study logic are handled by other components.
 
 ---
 
 ## Main concepts and relations
 
-The main concepts of the API are **User**, **Word**, **Translation**, **Category**, and **Part of Speech**.
+### User
+A user represents an individual language learner. Each user owns a personal vocabulary collection. A user can create and manage words and categories.
 
-A **User** represents a person who owns a personal vocabulary collection. Each user can store many words and create many categories.
+### Word
+A word is the main vocabulary item stored in the system. It represents a word that the learner wants to save in their personal repository.
 
-A **Word** is a vocabulary item stored by a user. A word contains the written form, its language, and grammatical information through a part of speech. A word can also belong to one or more categories.
+Each word includes:
+- the word text
+- the language of the word
+- grammatical information through a part of speech
+- zero or more category links
+- zero or more translations
 
-A **Translation** represents one translated meaning attached to a word. A word can have zero or more translations.
+A word belongs to exactly one user.
 
-A **Category** represents a grouping selected by a user, such as “travel”, “food”, or “verbs”. Categories help organize words into meaningful collections. A category can contain many words, and a word can belong to many categories.
+### Translation
+A translation represents one meaning of a stored word in another language. Each translation belongs to exactly one word.
 
-A **Part of Speech** represents the grammatical class of a word, such as noun, verb, adjective, or adverb. Each word has one part of speech, while many words may share the same part of speech.
+Each translation includes:
+- translated text
+- language of the translation
+- optional note for context or usage
 
-The relations among the concepts are:
+A word may have many translations.
+
+### Category
+A category is a user-defined grouping label for words. Categories help users organize their vocabulary into sets such as “travel”, “food”, or “verbs”.
+
+A category belongs to one user. A category may contain many words, and a word may belong to many categories.
+
+### Part of Speech
+A part of speech describes the grammatical class of a word, such as:
+- noun
+- verb
+- adjective
+- adverb
+
+Each word has exactly one part of speech, while many words may share the same part of speech.
+
+### Relations summary
 - one user can own many words
 - one user can own many categories
 - one word belongs to one user
-- one word has one part of speech
 - one word can have many translations
+- one word has one part of speech
 - one word can belong to many categories
 - one category can contain many words
+
+### API diagram
 
 ```mermaid
 erDiagram
@@ -46,42 +124,93 @@ erDiagram
 
 ---
 
-## API uses
+## API consumers
+<details>
+<summary>
+:bookmark_tabs:&nbsp;&nbsp;<strong>Content that must be included in the section</strong>
+</summary>
 
-One use of the API is a **client application for language learners**. The client allows users to create accounts, add words, organize them into categories, add translations, and browse their personal vocabulary collection. The client uses the API through normal HTTP requests and treats the API as the main storage backend.
+<bloquote>
+Describe at least one client and one service that could use your Web API. You must explain here what is the functionality provided by the client/service, and how it uses the Web API to implement this functionality. 
+</bloquote>
 
-Another use of the API is a **machine-to-machine auxiliary service**. This service can fetch words, translations, and categories from the API and produce derived responses such as random study packs, lists of words missing translations, or category-based study material. This is useful because the main API can remain focused on CRUD-style vocabulary management while the extra processing logic is separated into another component.
+</details>
 
-These uses show that the API is suitable both for:
-- direct use through a human-facing client
-- indirect use by another service in the same ecosystem
+---
+
+A **human-usable client** for this API provides an interface for learners to manage their own vocabulary. The client allows the user to create an account, add words, create categories, attach translations, and browse stored vocabulary. The client communicates with the API through normal HTTP requests.
+
+Typical API usage by the client includes:
+- `POST /users` to create a user
+- `GET /words?user_id=...` to list a user’s words
+- `POST /words` to create a new word
+- `PUT /words/{id}` to edit an existing word
+- `DELETE /words/{id}` to remove a word
+- `GET /categories?user_id=...` to list categories
+- `POST /words/{word_id}/translations` to add translations
+
+A **machine-to-machine auxiliary service** can use the API to create study-oriented responses without storing the main vocabulary data itself. This service fetches words, categories, and translations from the API and then processes them into useful learning views.
+
+Typical API usage by the auxiliary service includes:
+- `GET /words?user_id=...` to fetch a user’s vocabulary
+- `GET /words?user_id=...&category_id=...` to fetch words from one category
+- `GET /categories?user_id=...` to retrieve category data
+- `GET /words/{word_id}/translations` to inspect existing translations
+
+This service can then provide features such as:
+- random study packs
+- words missing translations
+- category-based study sets
 
 ---
 
 ## Related work
+<details>
+<summary>
+:bookmark_tabs:&nbsp;&nbsp;<strong>Content that must be included in the section</strong>
+</summary>
+
+<bloquote>
+Find at least one API that resembles the functionality provided by yours. Provide a link to the API documentation. Explain in detail the functionality provided by the API. Classify the API according to its type (RPC, CRUD REST, pure REST, hypermedia driven ...) justifying your selection with examples from the API. 
+
+Finally, provide at least one example client that uses this API explaining a bit what it is doing and how it is using the API.
+
+The purpose of this task is to get more familiar with what an API is. This will be helpful in describing your own API. Therefore, it is recommended to do this section after you have decided the topic of your project but before writing your API description.
+</bloquote>
+
+</details>
+
+---
 
 One related API is the **Oxford Dictionaries API**:  
 https://developer.oxforddictionaries.com/documentation
 
-The Oxford Dictionaries API provides language-related data such as definitions, pronunciations, lexical categories, example sentences, and translations. It is designed as a backend for dictionary and language-learning applications.
+The Oxford Dictionaries API provides language-related data such as definitions, lexical categories, pronunciations, example sentences, and translations. It is designed as a backend for dictionary and language-learning applications that need structured vocabulary and lexical information.
 
-This API resembles our project because both deal with words, language data, and translation-related information. However, the role is different. The Oxford Dictionaries API is mainly a reference data service that provides lexical information from a large dictionary database. In contrast, the Personal Word Repository API is a personal storage and organization API where users manage their own vocabulary resources.
+This API resembles our project because both deal with words, grammatical information, and translation-related data. However, the role is different. The Oxford Dictionaries API is mainly a **reference data API** that provides dictionary content from an external lexical database. In contrast, the Personal Word Repository API is a **personal storage and organization API** where users manage their own vocabulary resources.
 
-The Oxford Dictionaries API can be classified as a **resource-oriented web API with REST-like structure**, although it is more query-oriented than a full CRUD REST API. It uses structured URIs and HTTP methods to access language data, but it is not a pure hypermedia-driven REST API because the client must know the endpoint structure in advance.
+The Oxford Dictionaries API can be classified as a **resource-oriented web API with REST-like structure**. It uses structured URIs and HTTP methods to retrieve lexical information. However, it is not a pure hypermedia-driven REST API, because the client must know the endpoint structure in advance instead of discovering actions through hypermedia controls.
 
-Our own API is closer to a **CRUD REST API**, because users create, retrieve, update, and delete their own vocabulary resources such as users, words, categories, and translations.
+The Personal Word Repository API is closer to a **CRUD REST API**, because the main actions are create, retrieve, update, and delete operations on resources such as users, words, categories, and translations.
 
-A suitable example client for the Oxford Dictionaries API is a **dictionary or vocabulary learning application**. Such a client sends requests for words and receives structured lexical information, which it then presents to the user. In the same way, our API is intended to serve as a backend for client applications, but with a focus on personal vocabulary storage rather than external dictionary lookup.
+An example client for the Oxford Dictionaries API would be a **dictionary or vocabulary-learning application**. Such a client sends a request for a word and receives structured lexical information, which it then presents to the user. For example, a mobile dictionary app could retrieve the part of speech, pronunciation, and examples for a searched word. In a similar way, our API is intended to work as a backend for a learner-facing client, but our API stores user-owned vocabulary instead of only querying a public lexical database.
 
 ---
 
-## Resources allocation
+# Use of AI
 
-|Task|Student|Estimated time|
-|:--|:--|:--|
-|Project topic selection and API idea|Sami|2 h|
-|Architecture and overview writing|Syed Mahim|3 h|
-|Main concepts and relations section|Sami|2 h|
-|Related work research and summary|Syed Mahim|2 h|
-|Wiki editing and final review|Sami and Syed Mahim|2 h|
+---
+
+OpenAI tools were used to help refine the wording and structure of the write-up, check consistency with the implemented project, and improve clarity. The final content was manually reviewed and edited before submission.
+
+---
+
+# Resources allocation
+|**Task** | **Student**|**Estimated time**|
+|:------: |:----------:|:----------------:|
+|Writing RESTful API overview|Sami Häkkilä|2 h|
+|Writing main concepts and relations|Sami Häkkilä|2 h|
+|Writing API consumers section|Syed Mahim|2 h|
+|Writing related work section|Syed Mahim|2 h|
+|Final wiki review and editing|Sami Häkkilä and Syed Mahim|2 h|
 ```
