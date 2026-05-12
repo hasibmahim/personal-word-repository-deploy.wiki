@@ -67,9 +67,25 @@ For all resources you must cover:
 
 ---
 
+The API is documented in **OpenAPI 3.0.3** format.
 
-:pencil2: <em>Put the link to your API documentation here</em>
+Main documentation file in the repository:
+- https://github.com/hasibmahim/personal-word-repository-deploy/blob/main/docs/openapi.yaml
 
+When the API is running, the documentation is also served live through:
+- `/docs` for Swagger UI
+- `/openapi.yaml` for the raw OpenAPI document
+
+The documentation covers:
+- all implemented resource paths
+- supported HTTP methods for each path
+- request body schemas for `POST` and `PUT`
+- response body schemas and examples
+- error responses and status codes
+- security information for authenticated endpoints
+- reusable schemas, parameters, and security schemes under `components`
+
+The media type used by the API is standard `application/json`.
 
 ---
 
@@ -95,7 +111,28 @@ You must provide an architecture diagram of the system ready for production depl
 
 ---
 
-:pencil2: *Add your diagram here*
+The API is deployed as a containerized web application. The current project includes a Docker-based deployment and a Rahti deployment route. Inside the container, `NGINX` acts as the web server and reverse proxy, `Gunicorn` runs the Flask application, and `Supervisor` manages both processes.
+
+```mermaid
+flowchart LR
+    User((User))
+    Route[Rahti Route / Public URL]
+    Nginx[NGINX]
+    Gunicorn[Gunicorn]
+    Api[Flask API]
+    Db[(SQLite database)]
+
+    User -->|HTTPS| Route
+    Route -->|HTTP| Nginx
+    Nginx -->|HTTP| Gunicorn
+    Gunicorn --> Api
+    Api --> Db
+```
+
+Notes:
+- the current default deployment uses SQLite as configured by the project
+- TLS termination is handled by the Rahti/OpenShift route layer
+- locally, the same application can also be started with Docker Compose
 
 ---
 
@@ -115,7 +152,132 @@ List all components you are using and a description of the role and functionalit
 
 ---
 
-:pencil2: *Add your text here*
+### Flask
+Flask is the main web framework used to implement the REST API. It handles routing, request processing, and application setup.
+
+Why it is necessary:
+- lightweight and well suited for a course project
+- easy to combine with RESTful resource design
+
+Possible alternatives:
+- FastAPI
+- Django REST Framework
+- Bottle
+
+### Flask-RESTful
+Flask-RESTful is used to organize the API as resource classes and route handlers.
+
+Why it is necessary:
+- makes resource-oriented implementation cleaner
+- supports structured REST resource definitions
+
+Possible alternatives:
+- plain Flask views
+- Flask-Smorest
+- FastAPI routers
+
+### SQLAlchemy
+SQLAlchemy is used as the ORM and database access layer.
+
+Why it is necessary:
+- maps Python classes to relational database tables
+- simplifies database operations and relationships
+
+Possible alternatives:
+- Peewee
+- raw SQL
+- Django ORM
+
+### SQLite
+SQLite is the default database backend used by the project.
+
+Why it is necessary:
+- easy to set up
+- no separate database server required
+- suitable for small-scale project development and demonstration
+
+Possible alternatives:
+- PostgreSQL
+- MariaDB
+- MySQL
+
+### Docker
+Docker is used to package the application and its runtime environment into a container.
+
+Why it is necessary:
+- makes deployment more reproducible
+- avoids “works on my machine” problems
+- simplifies cloud deployment
+
+Possible alternatives:
+- direct VM/server installation
+- Podman
+
+### Docker Compose
+Docker Compose is provided for local container-based startup.
+
+Why it is necessary:
+- simple local deployment workflow
+- easy way to bind the instance directory and start the API
+
+Possible alternatives:
+- manual `docker build` and `docker run`
+- Podman Compose
+
+### Gunicorn
+Gunicorn is used as the WSGI application server for the Flask application.
+
+Why it is necessary:
+- production-style application server
+- better fit for deployment than Flask’s built-in development server
+
+Possible alternatives:
+- uWSGI
+- Waitress
+
+### NGINX
+NGINX is used as the web server and reverse proxy inside the container.
+
+Why it is necessary:
+- handles incoming HTTP traffic
+- forwards requests to Gunicorn
+- provides a cleaner production-style setup
+
+Possible alternatives:
+- Apache HTTP Server
+- Caddy
+
+### Supervisor
+Supervisor is used to manage both Gunicorn and NGINX inside the same container.
+
+Why it is necessary:
+- keeps the required processes running together
+- gives simple process control in this deployment model
+
+Possible alternatives:
+- s6
+- runit
+- separate containers for each service
+
+### Rahti Container Cloud
+Rahti is the cloud platform used for public deployment of the API.
+
+Why it is necessary:
+- provides a public route for accessing the API
+- suitable for course deployment tasks
+- supports container-based applications
+
+Possible alternatives:
+- local Docker deployment only
+- virtual machine deployment
+- another Kubernetes/OpenShift environment
+
+### TLS / Certificates
+For the current Rahti deployment, TLS termination is handled by the platform route. Because of that, certificate management is not implemented manually in the repository.
+
+Possible alternatives:
+- self-managed certificates with NGINX
+- Let’s Encrypt with a separately managed reverse proxy
 
 ---
 
@@ -149,7 +311,28 @@ You must deploy the Wep API in environment similar to the one proposed in Exerci
 
 ---
 
-:pencil: *Do not need to write anything here. Deploy your API and include all necessary files in the repository*
+The deployment-related files are included in the repository:
+- `Dockerfile`
+- `docker-compose.yml`
+- `deploy/nginx.conf`
+- `deploy/supervisord.conf`
+
+The README contains:
+- dependency installation
+- local setup instructions
+- database initialization instructions
+- local run commands
+- Docker and Docker Compose usage
+- quick deployment guidance for Rahti
+- test execution commands
+
+Current deployment approach:
+- local deployment through Docker Compose
+- public deployment through Rahti using the repository Dockerfile
+- public API access through the generated Rahti route
+- live documentation available through `/docs` when deployed
+
+The repository does not contain separate certificate-generation scripts because TLS is handled by the Rahti route layer in the current deployment model.
 
 ---
 
@@ -157,14 +340,20 @@ You must deploy the Wep API in environment similar to the one proposed in Exerci
 
 ---
 
-:pencil: If you have use AI during this deliverable, explain what tool/s you have used and how. 
+OpenAI tools were used to help:
+- review the structure of the Deadline 4 write-up
+- improve wording and organization
+- cross-check that the documentation text matches the repository files and deployment setup
+
+All final text was manually reviewed and edited before submission.
 
 ---
 
 # Resources allocation
 |**Task** | **Student**|**Estimated time**|
 |:------: |:----------:|:----------------:|
-|||| 
-|||| 
-|||| 
-|||| 
+|OpenAPI documentation writing and cleanup|Sami Häkkilä|3 h|
+|Deployment file setup and Docker configuration|Syed Mahim|3 h|
+|Architecture diagram and tools description|Sami Häkkilä and Syed Mahim|2 h|
+|README review and final wiki editing|Sami Häkkilä and Syed Mahim|2 h|
+```
