@@ -1,5 +1,3 @@
-Paste this:
-
 ```md
 # RESTful API description
 
