@@ -274,7 +274,7 @@ All final content was manually reviewed and adjusted before submission.
 # Resources allocation 
 |**Task** | **Student**|**Estimated time**|
 |:------: |:----------:|:----------------:|
-|Database model planning|Sami|2 h|
+|Database model planning|Sami|4 h|
 |ORM model implementation|Syed Mahim|3 h|
 |Relationships and constraints review|Sami|2 h|
 |Database initialization and population script|Syed Mahim|2 h|
