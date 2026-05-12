@@ -60,10 +60,20 @@ A really short version of an overview for the RESTful Web API could be:
 
 ---
 
-:pencil2: *Write your description here*
+This project implements the **Personal Word Repository API**, a RESTful web API for storing, organizing, and translating personal vocabulary. The main purpose of the API is to give language learners a reusable backend where they can manage their own word collection, group words into categories, and attach translations and grammatical information to each word.
+
+The API focuses on core vocabulary data management. It stores users, words, translations, categories, and parts of speech, and provides a structured interface for creating, reading, updating, and deleting that information. The API is not intended to be a full learning platform by itself. Instead, it acts as one reusable backend component that other clients and services can build on top of.
+
+In a larger architecture, this API would be one service inside a language-learning ecosystem. A human user might interact with the data through a client application, while another service could consume the same API to generate study packs, summaries, or practice views. In this architecture, the Personal Word Repository API is responsible only for storing and exposing structured vocabulary data, while other components are responsible for presentation, user interaction, and derived learning functionality.
+
+For example, the larger system could contain:
+- a browser or desktop client used by learners
+- the Personal Word Repository API as the main vocabulary backend
+- a separate auxiliary study service that fetches words and translations from the API and creates study-oriented responses
+
+This separation keeps the API focused and makes it easier to reuse in more than one context.
 
 ---
-
 
 ## Main concepts and relations
 <details>
@@ -89,66 +99,42 @@ This section is important because it outlines the concepts that you will later i
 
 ---
 
-:pencil2: *Write your text here and draw the diagram*
+The main concepts of the API are **User**, **Word**, **Translation**, **Category**, and **Part of Speech**.
 
----
+A **User** represents a person who owns a personal vocabulary collection. Each user can store many words and create many categories. The user is the owner of the vocabulary data.
 
-## API consumers
-<details>
-<summary>
-:bookmark_tabs:&nbsp;&nbsp;<strong>Content that must be included in the section</strong>
-</summary>
+A **Word** is a vocabulary item stored by a user. A word contains the actual text, its language, and grammatical information through a part of speech. A word may also belong to one or more categories.
 
-<bloquote>
-Describe at least one client and one service that could use your Web API. You must explain here what is the functionality provided by the client/service, and how it uses the Web API to implement this functionality. 
-</bloquote>
+A **Translation** represents one meaning or translated form attached to a word. A word can have zero or more translations. This allows a user to store multiple translated meanings for the same vocabulary item.
 
-</details>
+A **Category** represents a grouping chosen by a user, such as “travel”, “food”, or “verbs”. Categories help the user organize words into meaningful collections. A category can contain many words, and a word can belong to many categories.
 
----
+A **Part of Speech** represents the grammatical class of a word, such as noun, verb, adjective, or adverb. Each word has one part of speech, and many words may share the same part of speech.
 
-:pencil2: *Write your text here*
+The relations among the concepts are:
+- one user can own many words
+- one user can own many categories
+- one word belongs to one user
+- one word has one part of speech
+- one word can have many translations
+- one word can belong to many categories
+- one category can contain many words
 
+```mermaid
+erDiagram
+    USER ||--o{ WORD : owns
+    USER ||--o{ CATEGORY : owns
+    PART_OF_SPEECH ||--o{ WORD : classifies
+    WORD ||--o{ TRANSLATION : has
+    WORD }o--o{ CATEGORY : grouped_in
 
+API consumers
+<details> <summary> :bookmark_tabs:&nbsp;&nbsp;<strong>Content that must be included in the section</strong> </summary> <bloquote> Describe at least one client and one service that could use your Web API. You must explain here what is the functionality provided by the client/service, and how it uses the Web API to implement this functionality. </bloquote> </details>
+One consumer of the API is a client application for language learners. Its purpose is to let users create accounts, add words, organize them into categories, add translations, and browse their stored vocabulary. The client uses the API by sending HTTP requests to create and retrieve vocabulary data. It does not store the main word data by itself, but instead uses the API as the system of record.
 
-## Related work
-<details>
-<summary>
-:bookmark_tabs:&nbsp;&nbsp;<strong>Content that must be included in the section</strong>
-</summary>
+Another consumer is a separate auxiliary study service. Its purpose is to create learning-oriented views such as random study packs, lists of words missing translations, or category-based study sessions. This service uses the API to fetch words, categories, and translations, then processes that data and returns derived responses to a client. This is useful because such study-oriented logic can be kept separate from the main CRUD responsibilities of the API.
 
-<bloquote>
-Find at least one API that resembles the functionality provided by yours. Provide a link to the API documentation. Explain in detail the functionality provided by the API. Classify the API according to its type (RPC, CRUD REST, pure REST, hypermedia driven ...) justifying your selection with examples from the API. 
+These two consumers illustrate that the API is useful both for:
 
-Finally, provide at least one example client that uses this API explaining a bit what it is doing and how it is using the API.
-
-The purpose of this task is to get more familiar with what an API is. This will be helpful in describing your own API. Therefore, it is recommended to do this section after you have decided the topic of your project but before writing your API description.
-</bloquote>
-
-</details>
-
----
-
-
-
-:pencil2: *Write your text here*
-
----
-
-# Use of AI
-
----
-
-:pencil: If you have use AI during this deliverable, explain what tool/s you have used and how. 
-
----
-
-
-# Resources allocation
-|**Task** | **Student**|**Estimated time**|
-|:------: |:----------:|:----------------:|
-|||| 
-|||| 
-|||| 
-|||| 
-|||| 
+human-facing applications
+machine-to-machine service interaction
