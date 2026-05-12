@@ -1,4 +1,3 @@
-```md
 # RESTful API description
 
 ## Overview
