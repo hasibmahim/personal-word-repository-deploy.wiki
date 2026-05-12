@@ -52,12 +52,21 @@ A list of all resourcess. Each resource should include its URL, a short descript
 
 ---
 
-:pencil2: *List your resources here. You can use the table below for listing resources. You can also list unimplemented resources if you think they are worth mentioning*
-
 |  Resource name       | Resource url | Resource description | Supported Methods    | Implemented |
 |:-------------------: |:------------:|:--------------------:|:--------------------:|:-----------:|
-|Resource Name 1       |              |                      |                      |             |
-|Resource Name 2       |              |                      |                      |             |
+|Users collection|`/users`|Create users and list users with authentication|`GET`, `POST`|Yes|
+|Single user|`/users/{user_id}`|Retrieve, update, and delete one user|`GET`, `PUT`, `DELETE`|Yes|
+|Words collection|`/words`|Create words and list words, optionally filtered by user or category|`GET`, `POST`|Yes|
+|Single word|`/words/{word_id}`|Retrieve, update, and delete one word|`GET`, `PUT`, `DELETE`|Yes|
+|Word translations collection|`/words/{word_id}/translations`|List translations for one word and create a new translation|`GET`, `POST`|Yes|
+|Single translation|`/translations/{translation_id}`|Retrieve, update, and delete one translation|`GET`, `PUT`, `DELETE`|Yes|
+|Categories collection|`/categories`|Create categories and list categories, optionally filtered by user|`GET`, `POST`|Yes|
+|Single category|`/categories/{category_id}`|Retrieve, update, and delete one category|`GET`, `PUT`, `DELETE`|Yes|
+|Parts of speech collection|`/parts-of-speech`|List parts of speech and create a new part of speech|`GET`, `POST`|Yes|
+|Single part of speech|`/parts-of-speech/{pos_id}`|Update and delete one part of speech|`PUT`, `DELETE`|Yes|
+|Health check|`/healthz`|Simple endpoint for checking whether the API is running|`GET`|Yes|
+|OpenAPI file|`/openapi.yaml`|Serve the raw OpenAPI specification|`GET`|Yes|
+|Swagger UI|`/docs`|Serve interactive API documentation|`GET`|Yes|
 
 ---
 
@@ -93,7 +102,16 @@ A list of all resourcess. Each resource should include its URL, a short descript
 </details>
 
 ---
-:pencil2: *You do not need to write anything in this section, just complete the implementation.*
+The implementation is included in the repository. The codebase contains:
+- the Flask application and resource routing in `wordrepo/api.py`
+- ORM models in `wordrepo/models.py`
+- resource implementations in `wordrepo/resources/`
+- JSON schema validation in `wordrepo/validation.py`
+- database initialization script in `init_db.py`
+- automated tests in `tests/`
+- setup and running instructions in `README.md`
+
+The API can be started locally with Flask after installing dependencies and initializing the database. The README contains the setup, run, and test commands.
 
 ---
 
@@ -132,7 +150,23 @@ In this section it is your responsibility that your API handles requests correct
 </details>
 
 ---
-:pencil2: *Most important part of this section is completing the implementation. Write down here a short reflection on which are the main errors you have solved thanks to the functional tests.*
+The project includes a functional testing suite in `tests/test_api.py`. The tests cover:
+- successful CRUD operations
+- invalid request bodies
+- missing resources
+- duplicate resource conflicts
+- authentication failure cases
+- caching behavior for parts of speech
+- health check and documentation endpoints
+
+The tests helped identify and fix several important issues during implementation, especially:
+- missing validation for malformed request bodies
+- incorrect or missing `404` handling when referenced resources did not exist
+- duplicate resource creation conflicts that needed proper `409` responses
+- category and translation workflow edge cases
+- collection filtering behavior for words and categories
+
+The tests also helped confirm that the API returns the expected status codes in both successful and failing cases.
 
 ---
 
@@ -151,7 +185,62 @@ Explain briefly how your API meets REST principles. Focus specially in presentin
 
 ---
 
-:pencil2: *Write your text here*
+The API follows the main REST principles in the following ways.
+
+### Addressability
+
+Important concepts are exposed as addressable resources through stable URIs. For example:
+- `/users/{user_id}` identifies one user
+- `/words/{word_id}` identifies one word
+- `/translations/{translation_id}` identifies one translation
+- `/categories/{category_id}` identifies one category
+- `/words/{word_id}/translations` identifies the translation collection for one word
+
+Collections are also addressable:
+- `/users`
+- `/words`
+- `/categories`
+- `/parts-of-speech`
+
+The API also supports filtered collection access such as:
+- `/words?user_id={user_id}`
+- `/words?category_id={category_id}`
+- `/categories?user_id={user_id}`
+
+### Uniform interface
+
+The API uses HTTP methods consistently:
+- `GET` retrieves resources or collections
+- `POST` creates new resources
+- `PUT` updates existing resources
+- `DELETE` removes resources
+
+Examples:
+- `POST /users` creates a user
+- `GET /words/{word_id}` returns one word
+- `PUT /categories/{category_id}` updates one category
+- `DELETE /translations/{translation_id}` deletes one translation
+
+### Statelessness
+
+The API is stateless because the server does not store client session state between requests. Each request contains the information needed for processing.
+
+Examples:
+- creating a word requires the request body to include `user_id`, `text`, `language`, and `part_of_speech_id`
+- listing users requires the authorization token to be sent with the request
+- updating a resource does not depend on server-side session memory from earlier requests
+
+### Connectedness
+
+The API is connected through URI structure and references between resources.
+
+Examples:
+- translations are connected to a word through `/words/{word_id}/translations`
+- words are connected to users through `user_id`
+- words are connected to parts of speech through `part_of_speech_id`
+- words and categories are connected through their many-to-many relationship
+
+The resource hierarchy is consistent and helps the client understand how the concepts relate to each other.
 
 ---
 
@@ -180,9 +269,16 @@ Write a short rationale of how URL converters are used, including your thoughts 
 
 ---
 
-:pencil2: *Write your text here*
+The API uses Flask URL variables for resource identifiers such as:
+- `<string:user_id>`
+- `<string:word_id>`
+- `<string:translation_id>`
+- `<string:category_id>`
+- `<string:pos_id>`
 
----
+String-based identifiers are used for users, words, translations, and categories because these resources use UUID-like string IDs. This makes the resource identifiers easy to pass in URLs and avoids exposing database-internal integer sequences.
+
+The part-of-speech resource also uses a path variable, but its identifier maps to the database primary key used for that resource. The trade-off is that string identifiers are flexible and human-safe to expose, while integer IDs are simpler for fixed system-level reference data such as parts of speech.
 
 ### Schema Validation
 
@@ -197,9 +293,27 @@ Write a short description of your JSON schemas, including key decision making fo
 
 ---
 
-:pencil2: *Write your text here*
+The API uses JSON schema validation for incoming request bodies in `wordrepo/validation.py`.
 
----
+Validation is used for:
+- user creation and update
+- word creation and update
+- translation creation and update
+- category creation and update
+- part-of-speech creation and update
+
+The schemas enforce:
+- required fields for resource creation
+- correct data types for each property
+- minimum structure for valid request bodies
+- rejection of unknown extra fields where appropriate
+
+For example:
+- user creation requires an email and password
+- word creation requires `text`, `language`, `user_id`, and `part_of_speech_id`
+- translation creation requires `text` and `language`
+
+This approach makes validation consistent and helps the API return clear `400 Bad Request` responses when the client sends invalid input.
 
 ### Caching
 
@@ -214,9 +328,25 @@ Explain your caching decisions here. Include an explanation for every GET method
 
 ---
 
-:pencil2: *Write your text here*
+Caching is implemented for `GET /parts-of-speech`.
 
----
+This endpoint returns data that changes very rarely compared to user vocabulary data, so it is a good candidate for caching. The API includes:
+- an `ETag` header
+- `Cache-Control: public, max-age=300`
+- support for conditional requests with `If-None-Match`
+- `304 Not Modified` when the client already has the latest version
+
+The other GET endpoints are not cached because they return user-managed content that may change frequently:
+- `/users`
+- `/users/{user_id}`
+- `/words`
+- `/words/{word_id}`
+- `/words/{word_id}/translations`
+- `/translations/{translation_id}`
+- `/categories`
+- `/categories/{category_id}`
+
+These resources are more dynamic, and stale cached results would be more problematic for normal use.
 
 ### Authentication
 
@@ -231,7 +361,21 @@ Explain your authentication scheme here. Describe the authentication requirement
 
 ---
 
-:pencil2: *Write your text here*
+The API implements a simple bearer-token authentication mechanism for `GET /users`.
+
+The client must send:
+- `Authorization: Bearer API_KEY_12345`
+
+If the token is missing or incorrect, the API returns `401 Unauthorized`.
+
+The reason for protecting this resource is that listing all users is more sensitive than most of the individual user-owned CRUD operations demonstrated in the course project. In the current project scope, full authentication has not been applied to every resource, but this endpoint demonstrates how protected access can be implemented.
+
+Authentication requirements by resource:
+- `/users` with `GET`: authentication required
+- `/users` with `POST`: no authentication required
+- other resources: no authentication required in the current project scope
+
+For API key distribution, a realistic next step would be to assign each client or developer an API key through an account management or configuration system. In the current course implementation, a static demonstration key is used to show the mechanism clearly.
 
 ---
 
@@ -239,16 +383,20 @@ Explain your authentication scheme here. Describe the authentication requirement
 
 ---
 
-:pencil: If you have use AI during this deliverable, explain what tool/s you have used and how. 
+OpenAI tools were used to help:
+- review the structure of the report text
+- improve wording and clarity
+- check that the documentation matches the implemented API features and tests
+
+All final text was manually reviewed and adjusted before submission.
 
 ---
 
 # Resources allocation
 |**Task** | **Student**|**Estimated time**|
 |:------: |:----------:|:----------------:|
-|||| 
-|||| 
-|||| 
-|||| 
-
-
+|Implementing core REST resources|Sami Häkkilä|4 h|
+|Testing resource behavior and error cases|Syed Mahim|3 h|
+|REST conformance and extras write-up|Sami Häkkilä|3 h|
+|Documentation review and final wiki editing|Sami Häkkilä and Syed Mahim|2 h|
+```
