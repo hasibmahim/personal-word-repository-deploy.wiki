@@ -76,16 +76,31 @@ When the API is running, the documentation is also served live through:
 - `/docs` for Swagger UI
 - `/openapi.yaml` for the raw OpenAPI document
 
+The current public API deployment is available at:
+- `https://wordrepo-api-fresh-pwp-2026.2.rahtiapp.fi`
+
+The live documentation is available at:
+- `https://wordrepo-api-fresh-pwp-2026.2.rahtiapp.fi/docs`
+- `https://wordrepo-api-fresh-pwp-2026.2.rahtiapp.fi/openapi.yaml`
+
 The documentation covers:
 - all implemented resource paths
 - supported HTTP methods for each path
+- request headers and response headers
 - request body schemas for `POST` and `PUT`
 - response body schemas and examples
 - error responses and status codes
 - security information for authenticated endpoints
 - reusable schemas, parameters, and security schemes under `components`
 
-The media type used by the API is standard `application/json`.
+The media types used by the API are:
+- `application/json` for normal API responses
+- `application/yaml` for the raw OpenAPI document
+
+The documentation now also reflects the final API behavior:
+- `PUT` uses full resource replacement semantics
+- `DELETE` returns `204 No Content`
+- `400 Bad Request` responses are documented for invalid `POST` and `PUT` bodies
 
 ---
 
@@ -111,7 +126,7 @@ You must provide an architecture diagram of the system ready for production depl
 
 ---
 
-The API is deployed as a containerized web application. The current project includes a Docker-based deployment and a Rahti deployment route. Inside the container, `NGINX` acts as the web server and reverse proxy, `Gunicorn` runs the Flask application, and `Supervisor` manages both processes.
+The API is deployed as a containerized web application. The project includes a Docker-based deployment and a Rahti deployment route. Inside the container, `NGINX` acts as the web server and reverse proxy, `Gunicorn` runs the Flask application, and `Supervisor` manages both processes.
 
 ```mermaid
 flowchart LR
@@ -130,9 +145,10 @@ flowchart LR
 ```
 
 Notes:
-- the current default deployment uses SQLite as configured by the project
+- the default project setup uses SQLite as configured by the application
 - TLS termination is handled by the Rahti/OpenShift route layer
 - locally, the same application can also be started with Docker Compose
+- the same repository also contains separate deployments for the GUI client and the auxiliary study-pack service, but the focus of this Deadline 4 section is the main REST API deployment
 
 ---
 
@@ -332,7 +348,24 @@ Current deployment approach:
 - public API access through the generated Rahti route
 - live documentation available through `/docs` when deployed
 
+Public deployment route:
+- `https://wordrepo-api-fresh-pwp-2026.2.rahtiapp.fi`
+
+Example working public endpoints:
+- `https://wordrepo-api-fresh-pwp-2026.2.rahtiapp.fi/healthz`
+- `https://wordrepo-api-fresh-pwp-2026.2.rahtiapp.fi/docs`
+- `https://wordrepo-api-fresh-pwp-2026.2.rahtiapp.fi/openapi.yaml`
+
 The repository does not contain separate certificate-generation scripts because TLS is handled by the Rahti route layer in the current deployment model.
+
+The final deployment also uses:
+- a web server: `NGINX`
+- an application server: `Gunicorn`
+- process supervision: `Supervisor`
+- containerization: `Docker`
+- public hosting platform: `Rahti`
+
+This satisfies the requirement of deploying the API in a network-accessible environment and making it available for external use.
 
 ---
 
