@@ -1,134 +1,75 @@
-# Important information for final deadline
-
-
-:bangbang:&nbsp;&nbsp;**This chapter should be completed by final deadline** *(see course information at [Lovelace](http://lovelace.oulu.fi))*
-
-**Each student should complete one different reflection section**
-
----
-<details>
-<summary>
-:bookmark_tabs:&nbsp;&nbsp;<strong>Chapter summary</strong>
-</summary>
-
-<bloquote>
-In this section we would like that you reflect about the work you have done during the course.
-<h3>SECTION GOALS:</h3>
-<ul>
-	<li>Reflect about own learning</li>
-	<li>Feedback on course instruction</li>
-</ul>
-Reflection is individual, so each student must fill his/her own reflection section. 
-
-</bloquote>
-
-</details>
-
-
----
-
-<details>
-<summary>
-:heavy_check_mark:&nbsp;&nbsp;&nbsp;&nbsp; <strong>Chapter evaluation (max 5 points)</strong>
-</summary>
-
-<bloquote>
-You can get a maximum of 5 points after completing the Analysis and Reflection section. More information in Lovelace return box for Final deadline.
-</bloquote>
-
-</details>
-
----
-
 # Analysis and reflection
 
 ## Student name
 ---
 
-
-
-:pencil2: *Write the name of the student that wrote this section*
+Syed Mahim
 
 ---
+
 ## Future Work
-<details>
-<summary>
-:bookmark_tabs:&nbsp;&nbsp;<strong>Content that must be included in the section</strong>
-</summary>
 
-<bloquote>
-Explain how you would improve your RESTful API and your client application. Try to develop the ideas, and explain why each improvement is needed
+If I continued this project, the first thing I would improve is authentication and authorization. Right now the project shows that authentication works, but it is still not enough for a real personal word repository. In a real system, users should only be able to see and change their own words, categories, translations, and study data. This would make the API safer and more realistic.
 
-</bloquote>
+I would also improve the database. SQLite was okay for this course because it is easy to use and simple to run locally. But if this project was deployed properly for real users, I would use PostgreSQL instead. It would be better for cloud deployment, multiple users, and long-term data storage. I would also improve database migrations, because the database structure will probably change when the API grows.
 
-</details>
+For the REST API, I would make validation and error responses more consistent. Some endpoints already return clear status codes and validation errors, but not everything is fully standardized. I would make one common error format for all endpoints. This would make the client easier to build, because it would not need to handle different error formats in different places.
 
----
+I would also improve caching. Caching would be useful for GET requests that are repeated often and do not change all the time, for example parts of speech or collection reads. But caching also needs proper invalidation. If a word, category, or translation changes, the cached response should not return old data. So I would add clearer cache rules.
 
+For the client application, I would improve the user experience. The current client and GUI show the main features, but they are still quite basic. I would add better client-side validation, clearer success messages, and better error messages. This would make the app easier to use and would also reduce invalid requests to the API.
 
-
-:pencil2: *Write here your text*
+For the auxiliary study-pack service, I would add more learning-related features. Good improvements would be spaced repetition, progress history, quiz difficulty levels, and statistics about practiced words. At the moment, the service mostly supports fetching and using study data, but in the future it should help the user actually learn better.
 
 ---
 
 ## Lessons learnt
-<details>
-<summary>
-:bookmark_tabs:&nbsp;&nbsp;<strong>Content that must be included in the section</strong>
-</summary>
 
-<bloquote>
-Discuss in this section the things that you would have done differently if you started the project after this course ends.
+If I started this project again, I would plan the whole system earlier. At the beginning, I mostly focused on finishing the current deadline. Later I realized that the API, database, OpenAPI documentation, tests, client, auxiliary service, Docker, and deployment are all connected. A decision in one part can affect many other parts.
 
-</bloquote>
+I would also define the API contract earlier. Small things like how `PUT` should work, what status codes should be returned, and what the response body should look like became important later. These decisions affected the tests, documentation, client, and auxiliary service. If I had decided them earlier, I would have avoided some fixes near the end.
 
-</details>
+One thing that was suggested for service communication was using `202 Accepted`. This made sense because I deployed the system in three different containers. When services are separated like this, a request can be accepted first, and the actual processing can continue between containers. So `202` is useful when the API accepts the request but the full result is not ready immediately.
 
----
+I would write tests earlier too. Tests helped me find problems in validation, status codes, and API behavior. But if I had written them from the beginning, they would have guided the implementation better. Instead of fixing many things later, I could have caught problems earlier.
 
+Another thing I would do differently is update documentation continuously. In this project, some documentation had to be corrected after the code changed. In the future, I would try to keep the OpenAPI file, README, wiki, and implementation updated at the same time. Otherwise the documentation can easily become different from the real system.
 
-:pencil2: *Write here your text*
+I would also deploy earlier. Local development and deployment are not the same. Deployment showed problems with environment variables, Docker builds, routes, ports, and service communication. Some problems only appeared after putting the system in Rahti. If I had tested deployment earlier, the final integration would have been less stressful.
+
+The main lesson is that a REST API project is not only about writing endpoints. The hard part is keeping the design, implementation, validation, testing, documentation, client, service communication, and deployment consistent.
 
 ---
-
-
 
 ## Comments about the project
-<details>
-<summary>
-:bookmark_tabs:&nbsp;&nbsp;<strong>Content that must be included in the section</strong>
-</summary>
 
-<bloquote>
-Comment where you encountered the main difficulties while doing your project work. Discuss about the easiest/most difficult parts of the project. Provide convincing statements.
+The easiest part of the project was understanding the basic CRUD structure after the first exercises. Creating resources, adding database models, and writing GET, POST, PUT, and DELETE methods became easier with practice. The exercises helped because they introduced Flask, SQLAlchemy, routing, validation, and API design step by step.
 
-</bloquote>
+The hardest part was integration. The API could work locally, but the project became more difficult when the client, auxiliary service, tests, OpenAPI documentation, Docker setup, and deployment all had to work together. A small change in one place could break something else. For example, if I changed a route or response format, I might also need to update the client, auxiliary service, tests, and documentation.
 
-</details>
+Communication between the services was also something I understood better during the project. Since the API, client, and auxiliary service were deployed in separate containers, they were not just one single application running in one place. This made the communication between them more important. It also helped me understand why some responses, like `202 Accepted`, can be useful when one service accepts a request but the full processing may happen through another service.
 
----
+Deployment was also difficult. Running the app locally is much easier than running it in a cloud environment. I had to deal with Docker, Rahti, public routes, environment variables, ports, and checking whether the deployed version was actually using the latest code. These issues were not always easy to see from the code.
 
-:pencil2: *Write here your text*
+Documentation was also harder than I expected. It is easy to write what the API should do, but harder to keep the documentation correct when the implementation changes. The OpenAPI documentation, README, and wiki needed to match the actual system, not just the plan.
+
+The most useful part of the project was building a full system instead of only a small API. By the end, the project had a REST API, database, tests, API documentation, deployment, client, and auxiliary study-pack service. This made the project feel more real. It also helped me understand how different parts of a web system depend on each other.
 
 ---
 
 ## Comments about the course
-<details>
-<summary>
-:bookmark_tabs:&nbsp;&nbsp;<strong>Content that must be included in the section</strong>
-</summary>
 
-<bloquote>
-Make sincere comments about the course. How this course could be improved? What should be changed? What should not be changed?
+I think the course was useful because the exercises built the needed skills step by step. The early Flask and database exercises made the API project easier to understand. The exercises about REST principles, addressability, connectedness, validation, OpenAPI, hypermedia, clients, and deployment were also useful because they were directly connected to the project.
 
+The project deadlines were helpful because they forced steady progress. The project was not left until the end. It was divided into parts like API planning, database design, implementation, documentation, deployment, client, auxiliary service, and final reflection. This helped make the final system possible to finish.
 
-</bloquote>
+One thing that should not be changed is the connection between the exercises and the project. The exercises gave examples that could be reused or adapted in the project. This was useful because the project requirements were quite large.
 
-</details>
+One thing that could be improved is explaining some final project expectations earlier. Some requirements became clearer only after later deadlines. For example, deployment, client integration, auxiliary service behavior, and documentation consistency made more sense only when the whole system was connected. It would help to show more examples of what a complete final project structure can look like.
 
----
+I also think more troubleshooting examples for deployment would help. Deployment problems are sometimes hard to understand because the issue can be in Docker, Rahti, environment variables, ports, routes, or the application code. A checklist for common deployment problems would be useful.
 
-:pencil2: *Write here your text*
+Overall, the course was demanding but useful. It gave practical experience with real web API development, not only theory. The most valuable part was learning that implementation, testing, documentation, deployment, and clients all depend on API design.
 
 ---
 
