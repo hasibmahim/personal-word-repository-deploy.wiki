@@ -59,7 +59,25 @@ You must provide a description of the application. You must clarify which are th
 </details>
 
 ---
-:pencil2: *Write here your application description*
+The client application is a **browser-based GUI client** for the Personal Word Repository API. Its purpose is to provide a clear and usable interface for language learners who want to manage their personal vocabulary collection without working directly with raw API requests.
+
+A user would want to use this application because it offers a simple workflow for:
+- creating and activating a learner profile
+- adding new words
+- organizing words into categories
+- attaching translations to words
+- viewing a dashboard summary of the stored collection
+- requesting study-oriented views through the auxiliary service
+
+The GUI is built on top of the same REST API that stores the actual data. The API provides the core functionality used by the client, including:
+- user creation and retrieval
+- word creation, listing, editing, and deletion
+- category creation, listing, editing, and deletion
+- translation creation, listing, editing, and deletion
+- listing parts of speech
+- health checking and API documentation
+
+The client also communicates with the auxiliary service for study-pack functionality. In that way, the client acts as the human-facing part of the larger ecosystem, while the main API remains the central data backend.
 
 ---
 
@@ -79,11 +97,66 @@ Provide a use case diagram of your application. For each case, specify which is 
 
 ---
 
+The main use cases of the client are:
+- create a user
+- activate a saved user
+- create a category
+- create a word
+- update a word
+- delete a word
+- add a translation
+- update a translation
+- delete a translation
+- browse words and categories
+- view dashboard summary
+- request study packs
 
-:pencil2: *Draw your diagram here including a discussion of use cases*
+API resources used for these use cases:
+
+| Use case | Main API / Service resources |
+|:--|:--|
+| Create user | `POST /users` |
+| Activate saved user | local client state + `GET /users/{user_id}` when needed |
+| Create category | `POST /categories` |
+| Browse categories | `GET /categories?user_id=...` |
+| Update category | `PUT /categories/{category_id}` |
+| Delete category | `DELETE /categories/{category_id}` |
+| Create word | `POST /words` |
+| Browse words | `GET /words?user_id=...` |
+| Update word | `PUT /words/{word_id}` |
+| Delete word | `DELETE /words/{word_id}` |
+| Add translation | `POST /words/{word_id}/translations` |
+| Browse translations | `GET /words/{word_id}/translations` |
+| Update translation | `PUT /translations/{translation_id}` |
+| Delete translation | `DELETE /translations/{translation_id}` |
+| List parts of speech | `GET /parts-of-speech` |
+| View random study pack | `GET /study-pack/random` |
+| View missing-translations pack | `GET /study-pack/missing-translations` |
+| View category study pack | `GET /study-pack/by-category` |
+
+### Use case diagram
+
+```mermaid
+flowchart LR
+    Learner((Learner))
+    A[Create user]
+    B[Activate user]
+    C[Manage words]
+    D[Manage categories]
+    E[Manage translations]
+    F[View dashboard]
+    G[Open study packs]
+
+    Learner --> A
+    Learner --> B
+    Learner --> C
+    Learner --> D
+    Learner --> E
+    Learner --> F
+    Learner --> G
+```
 
 ---
-
 
 ## Client design
 ### GUI layout
@@ -101,7 +174,40 @@ Draw a diagram of the client layout. Students can use any software they want to 
 
 ---
 
-:pencil2: *Add your diagrams here*
+The GUI uses a left-side navigation panel and a main content area. The navigation gives access to:
+- Dashboard
+- Users
+- Words
+- Categories
+- Study Packs
+
+The main content area changes depending on the selected view. It shows:
+- current active learner
+- data entry forms
+- resource lists
+- detail editing views
+- study-pack results
+
+### Layout diagram
+
+```mermaid
+flowchart TD
+    Layout[GUI Layout]
+    Layout --> Sidebar[Left sidebar navigation]
+    Layout --> Header[Top active learner header]
+    Layout --> Content[Main content area]
+
+    Sidebar --> DashboardNav[Dashboard]
+    Sidebar --> UsersNav[Users]
+    Sidebar --> WordsNav[Words]
+    Sidebar --> CategoriesNav[Categories]
+    Sidebar --> StudyPacksNav[Study Packs]
+
+    Content --> Forms[Creation and edit forms]
+    Content --> Lists[Resource lists]
+    Content --> Summary[Dashboard summary cards]
+    Content --> StudyResults[Study pack result panels]
+```
 
 ---
 
@@ -121,7 +227,27 @@ Draw the screen workflow of your client (show the possible screens that you can 
 
 ---
 
-:pencil2: *Add your diagrams here*
+The screen workflow is straightforward:
+- the user starts on the dashboard
+- the user creates or activates a profile
+- then creates categories and words
+- then opens a word detail page to manage translations
+- then returns to the dashboard or opens study packs
+
+### Screen workflow diagram
+
+```mermaid
+flowchart TD
+    Start[Dashboard] --> Users[Users page]
+    Users --> Dashboard
+    Dashboard --> Words[Words page]
+    Dashboard --> Categories[Categories page]
+    Dashboard --> StudyPacks[Study Packs page]
+    Words --> WordDetail[Word detail page]
+    WordDetail --> Words
+    Categories --> Dashboard
+    StudyPacks --> Dashboard
+```
 
 ## Client implementation
 
@@ -154,10 +280,29 @@ Draw the screen workflow of your client (show the possible screens that you can 
 
 ---
 
-:pencil2: *Implement your client and include a few screenshots of the final version of the client to show that meets the requirements*
+The client implementation is included in the repository under `client/`.
+
+Main client files:
+- `client/web.py` for the Flask GUI
+- `client/templates/` for the HTML templates
+- `client/static/app.css` for the GUI styling
+- `client/api_client.py` for communication with the main API
+- `client/study_pack_client.py` for communication with the auxiliary service
+- `client/storage.py` for local client state
+- `client/README.md` for setup and running instructions
+
+The client is also deployed online as a separate service.
+
+Live client route:
+- `https://wordrepo-gui-pwp-2026.2.rahtiapp.fi`
+
+The repository also still contains the original terminal client in:
+- `client/main.py`
+
+Client tests are included in:
+- `tests/test_client_helpers.py`
 
 ---
-
 
 # Auxiliary Service
 
@@ -178,7 +323,24 @@ You must provide a description of the service. You must clarify which are the go
 
 ---
 
-:pencil2: *Write your description here*
+The auxiliary service is a separate **study-pack service** that consumes the Personal Word Repository API and produces derived learning-oriented responses.
+
+Its purpose is to keep heavier or more specialized processing outside the main CRUD API. Instead of placing study-pack logic in the main API server, the auxiliary service fetches live vocabulary data from the API and transforms it into useful learning views.
+
+The service currently provides:
+- random study packs
+- a list of words missing translations
+- study packs based on a selected category
+
+This service interacts with the ecosystem in the following way:
+- it reads words, categories, and translations from the main API
+- it returns processed results through its own endpoints
+- the GUI client calls the auxiliary service when the user opens the Study Packs page
+
+This separation keeps the architecture cleaner:
+- the main API remains responsible for persistent vocabulary data
+- the auxiliary service is responsible for derived study-oriented responses
+- the client can use both services together
 
 ---
 
@@ -198,7 +360,26 @@ Provide a diagram that shows how the service communicates with other parts in th
 
 ---
 
-:pencil2: *Put your diagram here*
+### Communication diagram
+
+```mermaid
+flowchart LR
+    User((User))
+    GUI[GUI Client]
+    Aux[Auxiliary Study Pack Service]
+    API[Personal Word Repository API]
+
+    User --> GUI
+    GUI --> API
+    GUI --> Aux
+    Aux --> API
+```
+
+The main communication paths are:
+- the user interacts with the GUI client
+- the GUI uses the main API for CRUD operations
+- the GUI uses the auxiliary service for study packs
+- the auxiliary service retrieves source data from the main API
 
 ---
 ## Auxiliary service implementation
@@ -232,24 +413,50 @@ Provide a diagram that shows how the service communicates with other parts in th
 
 ---
 
-:pencil2: *Do not need to write anything here. Implement your service*
+The auxiliary service implementation is included in the repository under `auxiliary_service/`.
+
+Main service files:
+- `auxiliary_service/app.py` for the Flask service and endpoints
+- `auxiliary_service/wsgi.py` for WSGI deployment
+- `auxiliary_service/Dockerfile` for container deployment
+- `auxiliary_service/README.md` for setup and running instructions
+
+The service provides:
+- `GET /healthz`
+- `GET /study-pack/random`
+- `GET /study-pack/missing-translations`
+- `GET /study-pack/by-category`
+
+The service is also deployed online as a separate service.
+
+Live auxiliary service route:
+- `https://wordrepo-aux-pwp-2026.2.rahtiapp.fi`
+
+Service tests are included in:
+- `tests/test_auxiliary_service.py`
 
 ---
-
 
 # Use of AI
 
 ---
 
-:pencil: If you have use AI during this deliverable, explain what tool/s you have used and how. 
+OpenAI tools were used to help:
+- review and improve the structure of the Deadline 5 documentation
+- assist in implementing and refining the GUI client
+- assist in implementing and refining the auxiliary service deployment setup
+- improve wording and consistency of the wiki write-up
+
+All final code and documentation were manually reviewed, tested, and adjusted before submission.
 
 ---
 
 # Resources allocation
 |**Task** | **Student**|**Estimated time**|
 |:------: |:----------:|:----------------:|
-|||| 
-|||| 
-|||| 
-|||| 
-|||| 
+|Client design and GUI implementation|Syed Mahim|5 h|
+|Client testing and deployment|Syed Mahim|3 h|
+|Auxiliary service design and implementation|Syed Mahim|4 h|
+|Auxiliary service deployment and integration|Syed Mahim|3 h|
+|Wiki writing, diagrams, and final review|Sami Häkkilä and Syed Mahim|3 h|
+```
