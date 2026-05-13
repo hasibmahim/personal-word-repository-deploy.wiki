@@ -454,9 +454,9 @@ All final code and documentation were manually reviewed, tested, and adjusted be
 # Resources allocation
 |**Task** | **Student**|**Estimated time**|
 |:------: |:----------:|:----------------:|
-|Client design and GUI implementation|Syed Mahim|5 h|
-|Client testing and deployment|Syed Mahim|3 h|
-|Auxiliary service design and implementation|Syed Mahim|4 h|
-|Auxiliary service deployment and integration|Syed Mahim|3 h|
+|Client design and GUI implementation|Sami Häkkilä and Syed Mahim|5 h|
+|Client testing and deployment|Sami Häkkilä and Syed Mahim|3 h|
+|Auxiliary service design and implementation|Sami Häkkilä and Syed Mahim|4 h|
+|Auxiliary service deployment and integration|Sami Häkkilä and Syed Mahim|3 h|
 |Wiki writing, diagrams, and final review|Sami Häkkilä and Syed Mahim|3 h|
 ```
