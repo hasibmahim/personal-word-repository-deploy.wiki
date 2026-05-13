@@ -49,7 +49,7 @@ The easiest part of the project was understanding the basic CRUD structure after
 
 The hardest part was integration. The API could work locally, but the project became more difficult when the client, auxiliary service, tests, OpenAPI documentation, Docker setup, and deployment all had to work together. A small change in one place could break something else. For example, if I changed a route or response format, I might also need to update the client, auxiliary service, tests, and documentation.
 
-Communication between the services was also something I understood better during the project. Since the API, client, and auxiliary service were deployed in separate containers, they were not just one single application running in one place. This made the communication between them more important. It also helped me understand why some responses, like `202 Accepted`, can be useful when one service accepts a request but the full processing may happen through another service.
+Communication between the services was also something I understood better during the project. Since the API, client, and auxiliary service were deployed in separate containers, they were not just one single application running in one place. This made the communication between them more important, especially when checking URLs, environment variables, and whether each service was using the correct deployed API route.
 
 Deployment was also difficult. Running the app locally is much easier than running it in a cloud environment. I had to deal with Docker, Rahti, public routes, environment variables, ports, and checking whether the deployed version was actually using the latest code. These issues were not always easy to see from the code.
 
