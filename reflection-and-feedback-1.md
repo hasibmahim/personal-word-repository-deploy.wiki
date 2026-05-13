@@ -37,6 +37,8 @@ Another thing I would do differently is update documentation continuously. In th
 
 I would also deploy earlier. Local development and deployment are not the same. Deployment showed problems with environment variables, Docker builds, routes, ports, and service communication. Some problems only appeared after putting the system in Rahti. If I had tested deployment earlier, the final integration would have been less stressful.
 
+Project management was also important because Sami Häkkilä and I had to coordinate our work across the different deadlines, keep the Git repository and wiki aligned, and make sure that changes in the API, client, auxiliary service, and deployment did not conflict with each other.
+
 The main lesson is that a REST API project is not only about writing endpoints. The hard part is keeping the design, implementation, validation, testing, documentation, client, service communication, and deployment consistent.
 
 ---
