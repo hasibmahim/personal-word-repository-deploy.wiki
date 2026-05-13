@@ -68,6 +68,7 @@ A user would want to use this application because it offers a simple workflow fo
 - attaching translations to words
 - viewing a dashboard summary of the stored collection
 - requesting study-oriented views through the auxiliary service
+- taking a quiz generated from stored vocabulary and getting immediate feedback
 
 The GUI is built on top of the same REST API that stores the actual data. The API provides the core functionality used by the client, including:
 - user creation and retrieval
@@ -110,6 +111,8 @@ The main use cases of the client are:
 - browse words and categories
 - view dashboard summary
 - request study packs
+- request quiz packs
+- answer quiz questions and view score
 
 API resources used for these use cases:
 
@@ -133,6 +136,7 @@ API resources used for these use cases:
 | View random study pack | `GET /study-pack/random` |
 | View missing-translations pack | `GET /study-pack/missing-translations` |
 | View category study pack | `GET /study-pack/by-category` |
+| View quiz pack | `GET /study-pack/quiz` |
 
 ### Use case diagram
 
@@ -146,6 +150,8 @@ flowchart LR
     E[Manage translations]
     F[View dashboard]
     G[Open study packs]
+    H[Open quiz pack]
+    I[Answer quiz and view score]
 
     Learner --> A
     Learner --> B
@@ -154,6 +160,8 @@ flowchart LR
     Learner --> E
     Learner --> F
     Learner --> G
+    Learner --> H
+    Learner --> I
 ```
 
 ---
@@ -187,6 +195,7 @@ The main content area changes depending on the selected view. It shows:
 - resource lists
 - detail editing views
 - study-pack results
+- quiz-pack questions, answer choices, score summary, and correct/incorrect feedback
 
 ### Layout diagram
 
@@ -207,6 +216,7 @@ flowchart TD
     Content --> Lists[Resource lists]
     Content --> Summary[Dashboard summary cards]
     Content --> StudyResults[Study pack result panels]
+    Content --> QuizResults[Quiz questions and score panel]
 ```
 
 ---
@@ -233,6 +243,7 @@ The screen workflow is straightforward:
 - then creates categories and words
 - then opens a word detail page to manage translations
 - then returns to the dashboard or opens study packs
+- from the study packs page the user can also request a quiz pack and submit answers for scoring
 
 ### Screen workflow diagram
 
@@ -247,6 +258,9 @@ flowchart TD
     WordDetail --> Words
     Categories --> Dashboard
     StudyPacks --> Dashboard
+    StudyPacks --> QuizPack[Quiz pack result]
+    QuizPack --> ScoreView[Quiz score and feedback]
+    ScoreView --> StudyPacks
 ```
 
 ## Client implementation
@@ -290,6 +304,7 @@ Main client files:
 - `client/study_pack_client.py` for communication with the auxiliary service
 - `client/storage.py` for local client state
 - `client/README.md` for setup and running instructions
+- `client/Dockerfile` for online deployment
 
 The client is also deployed online as a separate service.
 
@@ -301,6 +316,15 @@ The repository also still contains the original terminal client in:
 
 Client tests are included in:
 - `tests/test_client_helpers.py`
+
+The client supports the final project workflow, including:
+- CRUD operations through the API
+- study-pack browsing through the auxiliary service
+- interactive quiz answering with score calculation and visual feedback
+
+Verified test result:
+- `python -m pytest -q`
+- `96 passed`
 
 ---
 
@@ -331,6 +355,7 @@ The service currently provides:
 - random study packs
 - a list of words missing translations
 - study packs based on a selected category
+- quiz packs built from words that already have translations
 
 This service interacts with the ecosystem in the following way:
 - it reads words, categories, and translations from the main API
@@ -341,6 +366,8 @@ This separation keeps the architecture cleaner:
 - the main API remains responsible for persistent vocabulary data
 - the auxiliary service is responsible for derived study-oriented responses
 - the client can use both services together
+
+The quiz functionality is a good example of this separation. The auxiliary service generates the quiz structure and answer options from the stored vocabulary data, while the GUI presents the questions, accepts the user’s choices, and calculates the final score view.
 
 ---
 
@@ -378,7 +405,7 @@ flowchart LR
 The main communication paths are:
 - the user interacts with the GUI client
 - the GUI uses the main API for CRUD operations
-- the GUI uses the auxiliary service for study packs
+- the GUI uses the auxiliary service for study packs and quiz packs
 - the auxiliary service retrieves source data from the main API
 
 ---
@@ -426,6 +453,9 @@ The service provides:
 - `GET /study-pack/random`
 - `GET /study-pack/missing-translations`
 - `GET /study-pack/by-category`
+- `GET /study-pack/quiz`
+
+The `quiz` endpoint returns generated multiple-choice quiz questions based on stored vocabulary and available translations.
 
 The service is also deployed online as a separate service.
 
@@ -434,6 +464,12 @@ Live auxiliary service route:
 
 Service tests are included in:
 - `tests/test_auxiliary_service.py`
+
+The whole project test suite currently passes successfully.
+
+Verified test result:
+- `python -m pytest -q`
+- `96 passed`
 
 ---
 
@@ -445,6 +481,7 @@ OpenAI tools were used to help:
 - review and improve the structure of the Deadline 5 documentation
 - assist in implementing and refining the GUI client
 - assist in implementing and refining the auxiliary service deployment setup
+- assist in implementing and refining the quiz-pack feature and interactive scoring flow
 - improve wording and consistency of the wiki write-up
 
 All final code and documentation were manually reviewed, tested, and adjusted before submission.
@@ -457,6 +494,6 @@ All final code and documentation were manually reviewed, tested, and adjusted be
 |Client design and GUI implementation|Sami Häkkilä and Syed Mahim|5 h|
 |Client testing and deployment|Sami Häkkilä and Syed Mahim|3 h|
 |Auxiliary service design and implementation|Sami Häkkilä and Syed Mahim|4 h|
-|Auxiliary service deployment and integration|Sami Häkkilä and Syed Mahim|3 h|
+|Quiz pack design and integration|Sami Häkkilä and Syed Mahim|2 h|
 |Wiki writing, diagrams, and final review|Sami Häkkilä and Syed Mahim|3 h|
 ```
