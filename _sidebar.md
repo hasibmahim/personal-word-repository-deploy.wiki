@@ -8,8 +8,6 @@
 * FINAL. Reflection and evaluation
   * [Reflection and feedback. Student 1](reflection-and-feedback-1)
   * [Reflection and feedback. Student 2](reflection-and-feedback-2)
-  * [Reflection and feedback. Student 3](reflection-and-feedback-3)
-  * [Reflection and feedback. Student 4](reflection-and-feedback-4)
 * [Extra Work](extra_work.md)
 * [Project Management and Exercises](project-management-and-exercises)
 
