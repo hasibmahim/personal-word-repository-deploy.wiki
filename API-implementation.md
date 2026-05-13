@@ -413,7 +413,7 @@ All final text was manually reviewed and adjusted before submission.
 # Resources allocation
 |**Task** | **Student**|**Estimated time**|
 |:------: |:----------:|:----------------:|
-|Implementing core REST resources|Sami Häkkilä|4 h|
+|Implementing core REST resources|Sami Häkkilä and Syed Mahim|4 h|
 |Testing resource behavior and error cases|Syed Mahim|3 h|
 |REST conformance and extras write-up|Sami Häkkilä|3 h|
 |Documentation review and final wiki editing|Sami Häkkilä and Syed Mahim|2 h|
