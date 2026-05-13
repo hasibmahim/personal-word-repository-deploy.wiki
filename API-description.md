@@ -51,11 +51,11 @@ The main functionality provided by the API is:
 - **Provide translations** – each word can have one or more translations in another language.
 - **Support external learning services** – separate clients and services can reuse the same vocabulary data through the API.
 
-In a larger architecture, the Personal Word Repository API would act as a **central vocabulary backend** inside a language-learning ecosystem. For example:
+In a larger architecture, the Personal Word Repository API acts as a **central vocabulary backend** inside a language-learning ecosystem. In the current project, this larger ecosystem is already visible through the deployed components:
 
-- A **human-usable client** could provide a web or terminal interface for browsing and editing vocabulary.
-- A **separate auxiliary service** could fetch words and translations from the API and generate study-oriented responses, such as random study packs or lists of words missing translations.
-- A **documentation interface** could allow developers to inspect and test the API through OpenAPI and Swagger UI.
+- a **browser-based GUI client** for human users
+- the **main REST API** for storing and retrieving vocabulary data
+- a **separate auxiliary study-pack service** for derived learning views such as random packs, missing-translation packs, category packs, and quiz packs
 
 This architecture keeps responsibilities separate. The API is responsible for storing and exposing structured vocabulary data, while user interfaces and derived study logic are handled by other components.
 
@@ -138,29 +138,35 @@ Describe at least one client and one service that could use your Web API. You mu
 
 ---
 
-A **human-usable client** for this API provides an interface for learners to manage their own vocabulary. The client allows the user to create an account, add words, create categories, attach translations, and browse stored vocabulary. The client communicates with the API through normal HTTP requests.
+A **human-usable client** for this API is the project’s browser-based GUI client. It provides an interface for learners to create a user profile, add words, create categories, attach translations, browse stored vocabulary, and interact with study-pack features. The GUI client uses the API as its main data backend and communicates through normal HTTP requests.
 
-Typical API usage by the client includes:
+Typical API usage by the GUI client includes:
 - `POST /users` to create a user
 - `GET /words?user_id=...` to list a user’s words
 - `POST /words` to create a new word
-- `PUT /words/{id}` to edit an existing word
+- `PUT /words/{id}` to replace an existing word representation
 - `DELETE /words/{id}` to remove a word
 - `GET /categories?user_id=...` to list categories
 - `POST /words/{word_id}/translations` to add translations
+- `PUT /translations/{id}` to replace an existing translation representation
 
-A **machine-to-machine auxiliary service** can use the API to create study-oriented responses without storing the main vocabulary data itself. This service fetches words, categories, and translations from the API and then processes them into useful learning views.
+A **machine-to-machine auxiliary service** for this API is the project’s separate study-pack service. It does not store the main vocabulary data itself. Instead, it reads words, categories, and translations from the main API and transforms them into derived learning-oriented responses.
 
 Typical API usage by the auxiliary service includes:
 - `GET /words?user_id=...` to fetch a user’s vocabulary
-- `GET /words?user_id=...&category_id=...` to fetch words from one category
+- `GET /words?category_id=...` to fetch words from one category
 - `GET /categories?user_id=...` to retrieve category data
 - `GET /words/{word_id}/translations` to inspect existing translations
 
-This service can then provide features such as:
+This service provides features such as:
 - random study packs
 - words missing translations
 - category-based study sets
+- quiz packs with answer options
+
+These two consumers show clearly that the API is useful both for:
+- a direct human-facing frontend
+- a separate service that performs extra processing on top of the API data
 
 ---
 
@@ -193,7 +199,7 @@ The Oxford Dictionaries API can be classified as a **resource-oriented web API w
 
 The Personal Word Repository API is closer to a **CRUD REST API**, because the main actions are create, retrieve, update, and delete operations on resources such as users, words, categories, and translations.
 
-An example client for the Oxford Dictionaries API would be a **dictionary or vocabulary-learning application**. Such a client sends a request for a word and receives structured lexical information, which it then presents to the user. For example, a mobile dictionary app could retrieve the part of speech, pronunciation, and examples for a searched word. In a similar way, our API is intended to work as a backend for a learner-facing client, but our API stores user-owned vocabulary instead of only querying a public lexical database.
+An example client for the Oxford Dictionaries API would be a **dictionary or vocabulary-learning application**. Such a client sends a request for a word and receives structured lexical information, which it then presents to the user. For example, a mobile dictionary app could retrieve the part of speech, pronunciation, and examples for a searched word. In a similar way, our API works as a backend for a learner-facing client, but our API stores user-owned vocabulary instead of only querying a public lexical database.
 
 ---
 
