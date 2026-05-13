@@ -402,8 +402,8 @@ For API key distribution, a realistic next step would be to assign each client o
 ---
 
 OpenAI tools were used to help:
-- review the structure of the report text
-- improve wording and clarity
+- review the structure of the code
+- improve wording and clarity of report text
 - check that the documentation matches the implemented API features and tests
 
 All final text was manually reviewed and adjusted before submission.
