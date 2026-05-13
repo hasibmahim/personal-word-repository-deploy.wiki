@@ -55,15 +55,15 @@ A list of all resourcess. Each resource should include its URL, a short descript
 |  Resource name       | Resource url | Resource description | Supported Methods    | Implemented |
 |:-------------------: |:------------:|:--------------------:|:--------------------:|:-----------:|
 |Users collection|`/users`|Create users and list users with authentication|`GET`, `POST`|Yes|
-|Single user|`/users/{user_id}`|Retrieve, update, and delete one user|`GET`, `PUT`, `DELETE`|Yes|
+|Single user|`/users/{user_id}`|Retrieve, replace, and delete one user|`GET`, `PUT`, `DELETE`|Yes|
 |Words collection|`/words`|Create words and list words, optionally filtered by user or category|`GET`, `POST`|Yes|
-|Single word|`/words/{word_id}`|Retrieve, update, and delete one word|`GET`, `PUT`, `DELETE`|Yes|
+|Single word|`/words/{word_id}`|Retrieve, replace, and delete one word|`GET`, `PUT`, `DELETE`|Yes|
 |Word translations collection|`/words/{word_id}/translations`|List translations for one word and create a new translation|`GET`, `POST`|Yes|
-|Single translation|`/translations/{translation_id}`|Retrieve, update, and delete one translation|`GET`, `PUT`, `DELETE`|Yes|
+|Single translation|`/translations/{translation_id}`|Retrieve, replace, and delete one translation|`GET`, `PUT`, `DELETE`|Yes|
 |Categories collection|`/categories`|Create categories and list categories, optionally filtered by user|`GET`, `POST`|Yes|
-|Single category|`/categories/{category_id}`|Retrieve, update, and delete one category|`GET`, `PUT`, `DELETE`|Yes|
+|Single category|`/categories/{category_id}`|Retrieve, replace, and delete one category|`GET`, `PUT`, `DELETE`|Yes|
 |Parts of speech collection|`/parts-of-speech`|List parts of speech and create a new part of speech|`GET`, `POST`|Yes|
-|Single part of speech|`/parts-of-speech/{pos_id}`|Update and delete one part of speech|`PUT`, `DELETE`|Yes|
+|Single part of speech|`/parts-of-speech/{pos_id}`|Replace and delete one part of speech|`PUT`, `DELETE`|Yes|
 |Health check|`/healthz`|Simple endpoint for checking whether the API is running|`GET`|Yes|
 |OpenAPI file|`/openapi.yaml`|Serve the raw OpenAPI specification|`GET`|Yes|
 |Swagger UI|`/docs`|Serve interactive API documentation|`GET`|Yes|
@@ -111,7 +111,7 @@ The implementation is included in the repository. The codebase contains:
 - automated tests in `tests/`
 - setup and running instructions in `README.md`
 
-The API can be started locally with Flask after installing dependencies and initializing the database. The README contains the setup, run, and test commands.
+The API can be started locally with Flask after installing dependencies and initializing the database. The README contains the setup, run, Docker, deployment, and test commands.
 
 ---
 
@@ -152,7 +152,9 @@ In this section it is your responsibility that your API handles requests correct
 ---
 The project includes a functional testing suite in `tests/test_api.py`. The tests cover:
 - successful CRUD operations
+- full-representation `PUT` requests
 - invalid request bodies
+- invalid JSON bodies
 - missing resources
 - duplicate resource conflicts
 - authentication failure cases
@@ -165,8 +167,19 @@ The tests helped identify and fix several important issues during implementation
 - duplicate resource creation conflicts that needed proper `409` responses
 - category and translation workflow edge cases
 - collection filtering behavior for words and categories
+- inconsistencies between partial update behavior and strict `PUT` replacement semantics
 
-The tests also helped confirm that the API returns the expected status codes in both successful and failing cases.
+The tests also confirmed that the API returns the expected status codes in both successful and failing cases.
+
+Verified current result:
+- `python -m pytest -q`
+- `96 passed`
+
+Coverage was also verified with:
+- `python -m pytest --cov=wordrepo --cov-report=term-missing -q`
+
+Verified coverage result:
+- `100%` for the `wordrepo` package
 
 ---
 
@@ -212,14 +225,16 @@ The API also supports filtered collection access such as:
 The API uses HTTP methods consistently:
 - `GET` retrieves resources or collections
 - `POST` creates new resources
-- `PUT` updates existing resources
+- `PUT` replaces an existing resource representation
 - `DELETE` removes resources
 
 Examples:
 - `POST /users` creates a user
 - `GET /words/{word_id}` returns one word
-- `PUT /categories/{category_id}` updates one category
-- `DELETE /translations/{translation_id}` deletes one translation
+- `PUT /categories/{category_id}` replaces one category representation
+- `DELETE /translations/{translation_id}` deletes one translation and returns `204 No Content`
+
+The project intentionally uses strict `PUT` semantics. For example, updating a word requires the client to send the full mutable representation of the resource rather than only a changed field.
 
 ### Statelessness
 
@@ -227,6 +242,7 @@ The API is stateless because the server does not store client session state betw
 
 Examples:
 - creating a word requires the request body to include `user_id`, `text`, `language`, and `part_of_speech_id`
+- replacing a word with `PUT` requires the full word representation in that request
 - listing users requires the authorization token to be sent with the request
 - updating a resource does not depend on server-side session memory from earlier requests
 
@@ -304,16 +320,18 @@ Validation is used for:
 
 The schemas enforce:
 - required fields for resource creation
+- full mutable representations for `PUT` replacement requests
 - correct data types for each property
-- minimum structure for valid request bodies
-- rejection of unknown extra fields where appropriate
+- rejection of unknown extra fields through `additionalProperties: false`
 
 For example:
 - user creation requires an email and password
+- user update requires a full mutable user representation with email and password
 - word creation requires `text`, `language`, `user_id`, and `part_of_speech_id`
-- translation creation requires `text` and `language`
+- word update requires `user_id`, `text`, `language`, `part_of_speech_id`, and `category_ids`
+- translation update requires `word_id`, `text`, `language`, and `note`
 
-This approach makes validation consistent and helps the API return clear `400 Bad Request` responses when the client sends invalid input.
+This approach makes validation consistent and helps the API return clear `400 Bad Request` responses when the client sends invalid or incomplete input.
 
 ### Caching
 
