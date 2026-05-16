@@ -29,6 +29,8 @@ If I started this project again, I would plan the whole system earlier. At the b
 
 I would also define the API contract earlier. Small things like how `PUT` should work, what status codes should be returned, and what the response body should look like became important later. These decisions affected the tests, documentation, client, and auxiliary service. If I had decided them earlier, I would have avoided some fixes near the end.
 
+I also learned more about decoupling during this project. The main API and the auxiliary study-pack service were built as separate services with different responsibilities. This was useful because they could be deployed, updated, restarted, and debugged independently instead of being one tightly connected application. If the auxiliary service crashes, the main API can still continue serving its normal CRUD operations. On the other hand, if the main API crashes, the auxiliary service process may still be running, but it cannot provide meaningful study-pack data because it depends on the main API as its data source. So I learned that decoupling does not always mean that services are completely independent in functionality, but it does improve separation of concerns, maintenance, and fault isolation.
+
 One thing that was suggested for service communication was using `202 Accepted`. This made sense because I deployed the system in three different containers. When services are separated like this, a request can be accepted first, and the actual processing can continue between containers. So `202` is useful when the API accepts the request but the full result is not ready immediately.
 
 I would write tests earlier too. Tests helped me find problems in validation, status codes, and API behavior. But if I had written them from the beginning, they would have guided the implementation better. Instead of fixing many things later, I could have caught problems earlier.
@@ -50,6 +52,8 @@ The easiest part of the project was understanding the basic CRUD structure after
 The hardest part was integration. The API could work locally, but the project became more difficult when the client, auxiliary service, tests, OpenAPI documentation, Docker setup, and deployment all had to work together. A small change in one place could break something else. For example, if I changed a route or response format, I might also need to update the client, auxiliary service, tests, and documentation.
 
 Communication between the services was also something I understood better during the project. Since the API, client, and auxiliary service were deployed in separate containers, they were not just one single application running in one place. This made the communication between them more important, especially when checking URLs, environment variables, and whether each service was using the correct deployed API route.
+
+The separation between the main API and the auxiliary service also made the architecture easier to understand. The main API was responsible for storing and exposing the vocabulary data. The auxiliary service was responsible for using that data to create study packs and quiz-related responses. This made the project cleaner because the main API did not need to contain all the study logic. It also meant that if one service had a problem, the other service was not automatically broken at the process level, even though some features still depended on communication between them.
 
 Deployment was also difficult. Running the app locally is much easier than running it in a cloud environment. I had to deal with Docker, Rahti, public routes, environment variables, ports, and checking whether the deployed version was actually using the latest code. These issues were not always easy to see from the code.
 
@@ -78,4 +82,3 @@ Overall, the course was demanding but useful. It gave practical experience with 
 # Use of AI
 
 **AI is forbidden in this section**
-
